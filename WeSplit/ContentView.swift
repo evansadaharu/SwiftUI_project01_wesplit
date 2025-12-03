@@ -8,14 +8,49 @@
 import SwiftUI
 
 struct ContentView: View {
+    let students = ["Harry", "Harry", "Hermione", "Ron"]
+    @State private var tapCount = 0
+    @State private var name = ""
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        Button("Tap count \(tapCount)") {
+            tapCount += 1
         }
-        .padding()
+        NavigationStack {
+            Form {
+                Text("Hello, World!")
+                Section {
+                    Text("Hello, World!")
+                    Text("Hello, World!")
+                }
+                Section {
+                    TextField("Your name", text: $name)
+                    Text("Hello, \(name)!")
+                }
+                Section {
+                    ForEach(0..<3) {
+                        Text("Row \($0)")
+                    }
+                }
+                Section {
+                    Picker("Select a student", selection: $name) {
+                        ForEach(students, id: \.self) {
+                            Text($0)
+                        }
+                    }
+                }
+            }
+            // add a button
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("Add") {
+                        print("add tapped")
+                    }
+                }
+            }
+            // title
+            .navigationTitle("SwiftUI")
+            .navigationBarTitleDisplayMode(.inline)
+        }
     }
 }
 
