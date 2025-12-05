@@ -8,48 +8,60 @@
 import SwiftUI
 
 struct ContentView: View {
-    let students = ["Harry", "Harry", "Hermione", "Ron"]
-    @State private var tapCount = 0
-    @State private var name = ""
-    var body: some View {
-        Button("Tap count \(tapCount)") {
-            tapCount += 1
-        }
+    @State private var checkAmount = 0.0
+    @State private var numberOfPeople = 2
+    @State private var tipPercentage = 20
+    @FocusState private var amountIsFocused: Bool
+    
+    let tipPercentages = [10, 15, 20, 25, 0]
+    
+    var totalPerPerson: Double {
+        let peopleCount = Double(numberOfPeople + 2);
+        let tipSelection = Double(tipPercentage)
+        
+        let tipValue = checkAmount / 100 * tipSelection
+        let grandTotal = checkAmount + tipValue
+        let amountPerPerson = grandTotal / peopleCount
+        
+        return amountPerPerson
+    }
+    
+    var body : some View {
         NavigationStack {
             Form {
-                Text("Hello, World!")
                 Section {
-                    Text("Hello, World!")
-                    Text("Hello, World!")
-                }
-                Section {
-                    TextField("Your name", text: $name)
-                    Text("Hello, \(name)!")
-                }
-                Section {
-                    ForEach(0..<3) {
-                        Text("Row \($0)")
-                    }
-                }
-                Section {
-                    Picker("Select a student", selection: $name) {
-                        ForEach(students, id: \.self) {
-                            Text($0)
+                    TextField("Amount", value: $checkAmount, format: .currency(code: Locale.current.currency?.identifier ?? "USD"))
+                        .keyboardType(.decimalPad)
+                        .focused($amountIsFocused)
+                    Picker("Number of People", selection: $numberOfPeople) {
+                        ForEach(2..<100) {
+                            Text("\($0) people")
                         }
                     }
+                    .pickerStyle(.navigationLink)
+                }
+                
+                Section(header: Text("How much do you want to tip?"),
+                        footer: Text("Thank you!")) {
+                    Picker("Tip Percentage", selection: $tipPercentage) {
+                        ForEach(tipPercentages, id:\.self) {
+                            Text($0, format: .percent)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                }
+                Section {
+                    Text(totalPerPerson, format: .currency(code: Locale.current.currency?.identifier ?? "USD"))
                 }
             }
-            // add a button
+            .navigationTitle("WeSplit")
             .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Add") {
-                        print("add tapped")
+                if amountIsFocused {
+                    Button("Done") {
+                        amountIsFocused = false
                     }
                 }
             }
-            // title
-            .navigationTitle("SwiftUI")
-            .navigationBarTitleDisplayMode(.inline)
         }
     }
 }
